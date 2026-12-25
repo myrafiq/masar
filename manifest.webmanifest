@@ -1,0 +1,11 @@
+{
+  "name": "مسار — Masar",
+  "short_name": "مسار",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf7f0",
+  "theme_color": "#0f4c46",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": []
+}
