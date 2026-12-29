@@ -1,0 +1,42 @@
+name: Keep Masar awake
+
+# Masar (https://masar-audio.onrender.com) runs on a Render free web service,
+# which sleeps after ~15 minutes without traffic. The first visit after that
+# takes up to a minute to wake it. This workflow sends one request every
+# 10 minutes inside a fixed daily window so the app stays warm and opens fast.
+#
+# Window: 04:00-22:50 UTC (06:00-00:50 Cairo). About 570 instance-hours a
+# month, inside the 750 free instance-hours the Render workspace shares
+# across all its free services.
+#
+# If the repo sees no activity for 60 days, GitHub pauses scheduled workflows;
+# any commit or a manual run from the Actions tab resumes it.
+
+on:
+  schedule:
+    - cron: "*/10 4-22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-masar-awake
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request the Masar home page
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o /dev/null -w '%{http_code}' \
+            --max-time 90 --retry 2 --retry-delay 5 \
+            https://masar-audio.onrender.com/)
+          echo "HTTP status: $code"
+          if [ "$code" -ge 500 ]; then
+            echo "Masar answered with a server error"
+            exit 1
+          fi
